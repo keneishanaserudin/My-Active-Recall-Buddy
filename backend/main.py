@@ -7,15 +7,14 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
-    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"]
 )
 
 @app.get("/")
 def home():
-    return {"message": "Welcome to Active Recall"}
+    return {"message": "Welcome to My Active Recall Buddy"}
 
 @app.get("/health")
 def health():
-    return {"message": "Backend is running!"}
+    return {"message": "Backend is connected!"}

@@ -22,3 +22,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+node_modules/
+.venv/
+__pycache__/
+.env
+.env.*
+!.env.example
+dist/
+*.db
+*.sqlite3
+.DS_Store
+.pytest_cache/
