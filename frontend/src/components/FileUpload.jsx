@@ -1,11 +1,46 @@
 
 import { useState } from "react";
 
-function FileUpload() {
+function FileUpload({ onUpload }) {
     const [file, setFile] = useState(null);
+    const [message, setMessage] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    function handleFileChange(event) {
-        setFile(event.target.files[0]);
+    async function uploadFile() {
+        if (!file) {
+            setMessage("Please select a file.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        setLoading(true);
+        setMessage("Uploading...");
+
+        try {
+            const response = await fetch(
+                "http://localhost:8000/upload",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail);
+            }
+
+            onUpload(data.text);
+            setMessage("Successfully uploaded " + data.filename);
+
+        } catch (error) {
+            setMessage(error.message);
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
@@ -15,12 +50,19 @@ function FileUpload() {
             <input
                 type="file"
                 accept=".pdf,.txt"
-                onChange={handleFileChange}
+                onChange={(event) =>
+                    setFile(event.target.files[0])
+                }
             />
 
-            {file && (
-                <p>Selected file: {file.name}</p>
-            )}
+            <button
+                onClick={uploadFile}
+                disabled={loading}
+            >
+                {loading ? "Uploading..." : "Upload"}
+            </button>
+
+            <p>{message}</p>
         </section>
     );
 }
