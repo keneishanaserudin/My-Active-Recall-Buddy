@@ -1,7 +1,6 @@
 
 import { useState } from "react";
 import "./App.css";
-import FileUpload from "./components/FileUpload";
 
 function App() {
     const [status, setStatus] = useState("");
@@ -39,7 +38,6 @@ function App() {
 
                 <p>{status}</p>
             </section>
-            <FileUpload />
         </main>
     );
 }
