@@ -5,6 +5,8 @@ import FileUpload from "./components/FileUpload";
 
 function App() {
     const [status, setStatus] = useState("");
+    const [notes, setNotes] = useState("");
+    const [topic, setTopic] = useState("");
 
     async function checkBackend() {
         try {
@@ -22,7 +24,6 @@ function App() {
     return (
         <main className="container">
             <h1>My Active Recall Buddy</h1>
-            <p>Learn actively. Remember better.</p>
 
             <section>
                 <h2>Welcome!</h2>
@@ -39,8 +40,21 @@ function App() {
 
                 <p>{status}</p>
             </section>
-            <FileUpload />
-        </main>
+            <FileUpload onUpload={setNotes} />
+                {notes && (<p>Study materials loaded: {notes.length} characters.</p>)}
+            <section>
+                <h2>2. Select a Topic</h2>
+                <input
+                    type="text"
+                    placeholder="Enter a topic from your notes"
+                    value={topic}
+                    onChange={(event) =>
+                        setTopic(event.target.value)
+                    }
+                />
+                {topic && <p>Studying: {topic}</p>}
+            </section>
+            </main>
     );
 }
 
