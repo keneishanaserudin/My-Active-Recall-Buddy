@@ -7,6 +7,7 @@ function App() {
     const [status, setStatus] = useState("");
     const [notes, setNotes] = useState("");
     const [topic, setTopic] = useState("");
+    const [answer, setAnswer] = useState("");
 
     async function checkBackend() {
         try {
@@ -53,6 +54,31 @@ function App() {
                     }
                 />
                 {topic && <p>Studying: {topic}</p>}
+            </section>
+            <section>
+                <h2>3. Recall from Memory</h2>
+
+                <p>
+                    Without looking at your notes, write everything
+                    you remember about {topic || "your topic"}.
+                </p>
+
+                <textarea
+                    rows={10}
+                    placeholder="Write your explanation here..."
+                    value={answer}
+                    onChange={(event) =>
+                        setAnswer(event.target.value)
+                    }
+                />
+
+                <p>
+                    Word count: {
+                        answer.trim()
+                            ? answer.trim().split(/\s+/).length
+                            : 0
+                    }
+                </p>
             </section>
             </main>
     );
