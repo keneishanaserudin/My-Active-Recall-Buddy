@@ -6,10 +6,12 @@ import json
 from pydantic import BaseModel
 from openai import OpenAI
 from dotenv import load_dotenv
-
 load_dotenv()
+from database import create_table, save_mistake, get_mistakes
 
 app = FastAPI()
+
+create_table()
 
 app.add_middleware(
     CORSMiddleware,
@@ -89,6 +91,10 @@ class Feedback(BaseModel):
     missing: list[str]
     summary: str
 
+@app.get("/mistakes")
+def mistakes():
+    return get_mistakes()
+
 @app.post("/feedback")
 def generate_feedback(data: RecallRequest):
 
@@ -153,6 +159,20 @@ Student's explanation:
         if feedback is None:
             raise ValueError("No feedback received")
 
+        for mistake in feedback.incorrect:
+            save_mistake(
+                data.topic,
+                "Incorrect",
+                mistake
+            )
+
+        for mistake in feedback.missing:
+            save_mistake(
+                data.topic,
+                "Missing",
+                mistake
+            )
+
         return feedback
 
     except Exception as error:
@@ -163,3 +183,4 @@ Student's explanation:
             status_code=502,
             detail="Could not generate AI feedback."
         )
+    

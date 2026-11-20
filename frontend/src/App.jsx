@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 import FileUpload from "./components/FileUpload";
 import Stopwatch from "./components/Stopwatch";
@@ -13,6 +13,9 @@ function App() {
     const [feedback, setFeedback] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+
+    const [mistakes, setMistakes] = useState([]);
+    const [logError, setLogError] = useState("");
 
     async function checkBackend() {
         try {
@@ -63,6 +66,7 @@ function App() {
             }
 
             setFeedback(data);
+            await loadMistakes();
 
         } catch (error) {
             setError(error.message);
@@ -70,6 +74,31 @@ function App() {
             setLoading(false);
         }
     }
+
+
+    async function loadMistakes() {
+        try {
+            const response = await fetch(
+                "http://localhost:8000/mistakes"
+            );
+
+            if (!response.ok) {
+                throw new Error("Could not load mistakes.");
+            }
+
+            const data = await response.json();
+            setMistakes(data);
+            setLogError("");
+
+        } catch (error) {
+            setLogError(error.message);
+        }
+    }
+
+    useEffect(() => {
+        loadMistakes();
+    }, []);
+
 
     return (
         <main className="container">
@@ -179,6 +208,37 @@ function App() {
                     </section>
                 )}
 
+            </section>
+            <section>
+                <h2>5. My Mistake Log</h2>
+
+                <p>
+                    Review your previous mistakes before
+                    your next study session.
+                </p>
+
+                {logError && (
+                    <p className="error">{logError}</p>
+                )}
+
+                {mistakes.length === 0 && !logError && (
+                    <p>No mistakes recorded yet.</p>
+                )}
+
+                {mistakes.map((mistake) => (
+                    <div
+                        className="mistake"
+                        key={mistake.id}
+                    >
+                        <h3>{mistake.topic}</h3>
+
+                        <strong>{mistake.type}</strong>
+
+                        <p>{mistake.description}</p>
+
+                        <small>{mistake.created_at} UTC</small>
+                    </div>
+                ))}
             </section>
             </main>
     );

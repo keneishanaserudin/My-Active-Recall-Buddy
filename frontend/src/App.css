@@ -83,3 +83,19 @@ button:disabled {
 li {
     margin-bottom: 8px;
 }
+
+.mistake {
+    padding: 15px;
+    margin-bottom: 10px;
+    background-color: #f8fafc;
+    border-left: 4px solid #6366f1;
+    border-radius: 6px;
+}
+
+.mistake h3 {
+    margin-top: 0;
+}
+
+.mistake small {
+    color: #64748b;
+}
