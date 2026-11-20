@@ -2,12 +2,17 @@
 import { useState } from "react";
 import "./App.css";
 import FileUpload from "./components/FileUpload";
+import Stopwatch from "./components/Stopwatch";
 
 function App() {
     const [status, setStatus] = useState("");
     const [notes, setNotes] = useState("");
     const [topic, setTopic] = useState("");
     const [answer, setAnswer] = useState("");
+
+    const [feedback, setFeedback] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
     async function checkBackend() {
         try {
@@ -19,6 +24,50 @@ function App() {
             setStatus(data.message);
         } catch (error) {
             setStatus("Backend is not connected.");
+        }
+    }
+
+    async function submitRecall() {
+        setError("");
+        setFeedback(null);
+
+        if (!notes || !topic.trim() || !answer.trim()) {
+            setError(
+                "Please upload notes, enter a topic, and write an answer."
+            );
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+            const response = await fetch(
+                "http://localhost:8000/feedback",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        notes: notes,
+                        topic: topic,
+                        answer: answer
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail);
+            }
+
+            setFeedback(data);
+
+        } catch (error) {
+            setError(error.message);
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -63,6 +112,8 @@ function App() {
                     you remember about {topic || "your topic"}.
                 </p>
 
+                <Stopwatch />
+
                 <textarea
                     rows={10}
                     placeholder="Write your explanation here..."
@@ -79,6 +130,55 @@ function App() {
                             : 0
                     }
                 </p>
+
+                <button
+                    onClick={submitRecall}
+                    disabled={loading}
+                >
+                    {loading ? "Analyzing..." : "Submit for AI Feedback"}
+                </button>
+
+                {error && <p className="error">{error}</p>}
+
+                {feedback && (
+                    <section>
+                        <h2>4. AI Feedback</h2>
+
+                        <h3 className="correct">
+                            Correct Concepts
+                        </h3>
+
+                        <ul>
+                            {feedback.correct.map((item, index) => (
+                                <li key={index}>{item}</li>
+                            ))}
+                        </ul>
+
+                        <h3 className="incorrect">
+                            Incorrect Concepts
+                        </h3>
+
+                        <ul>
+                            {feedback.incorrect.map((item, index) => (
+                                <li key={index}>{item}</li>
+                            ))}
+                        </ul>
+
+                        <h3 className="missing">
+                            Missing Concepts
+                        </h3>
+
+                        <ul>
+                            {feedback.missing.map((item, index) => (
+                                <li key={index}>{item}</li>
+                            ))}
+                        </ul>
+
+                        <h3>Summary</h3>
+                        <p>{feedback.summary}</p>
+                    </section>
+                )}
+
             </section>
             </main>
     );
