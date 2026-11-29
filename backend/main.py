@@ -2,20 +2,27 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import pymupdf
 import os
-import json
 from pydantic import BaseModel
 from openai import OpenAI
 from dotenv import load_dotenv
-load_dotenv()
 from database import create_table, save_mistake, get_mistakes
+
+load_dotenv()
 
 app = FastAPI()
 
 create_table()
 
+origins = ["http://localhost:5173"]
+
+frontend_url = os.getenv("FRONTEND_URL")
+
+if frontend_url:
+    origins.append(frontend_url)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=origins,
     allow_methods=["*"],
     allow_headers=["*"]
 )
@@ -95,7 +102,7 @@ class Feedback(BaseModel):
 def mistakes():
     return get_mistakes()
 
-@app.post("/feedback")
+@app.post("/feedback", response_model=Feedback)
 def generate_feedback(data: RecallRequest):
 
     if not data.notes.strip():

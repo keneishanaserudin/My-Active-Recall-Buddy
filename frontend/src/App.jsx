@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import "./App.css";
 import FileUpload from "./components/FileUpload";
 import Stopwatch from "./components/Stopwatch";
+import { API_URL } from "./config";
 
 function App() {
     const [status, setStatus] = useState("");
@@ -20,7 +21,7 @@ function App() {
     async function checkBackend() {
         try {
             const response = await fetch(
-                "http://localhost:8000/health"
+                `${API_URL}/health`
             );
 
             const data = await response.json();
@@ -45,7 +46,7 @@ function App() {
 
         try {
             const response = await fetch(
-                "http://localhost:8000/feedback",
+                `${API_URL}/feedback`,
                 {
                     method: "POST",
                     headers: {
@@ -79,7 +80,7 @@ function App() {
     async function loadMistakes() {
         try {
             const response = await fetch(
-                "http://localhost:8000/mistakes"
+                `${API_URL}/mistakes`
             );
 
             if (!response.ok) {
