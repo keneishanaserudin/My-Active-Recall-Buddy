@@ -21,7 +21,7 @@ function FileUpload({ onUpload }) {
 
         try {
             const response = await fetch(
-                "http://localhost:8000/upload",
+                `${API_URL}/upload`,
                 {
                     method: "POST",
                     body: formData
