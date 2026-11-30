@@ -107,7 +107,7 @@ function App() {
             <h1>My Active Recall Buddy</h1>
 
             <section>
-                <h2>Welcome!</h2>
+                <h2>Welcome,</h2>
 
                 <p>
                     Upload your study materials,
