@@ -56,3 +56,12 @@ def get_mistakes():
     connection.close()
 
     return mistakes
+
+
+def clear_mistakes():
+    connection = sqlite3.connect(DB_PATH)
+
+    connection.execute("DELETE FROM mistakes")
+
+    connection.commit()
+    connection.close()

@@ -2,8 +2,8 @@
 import { useState, useEffect } from "react";
 import "./App.css";
 import FileUpload from "./components/FileUpload";
-import Stopwatch from "./components/Stopwatch";
-import VoiceRecall from "./components/VoiceRecall";
+import RecallEditor from "./components/RecallEditor";
+import MistakeLog from "./components/MistakeLog";
 import { API_URL } from "./config";
 
 function App() {
@@ -27,6 +27,7 @@ function App() {
 
             const data = await response.json();
             setStatus(data.message);
+
         } catch (error) {
             setStatus("Backend is not connected.");
         }
@@ -77,7 +78,6 @@ function App() {
         }
     }
 
-
     async function loadMistakes() {
         try {
             const response = await fetch(
@@ -89,6 +89,7 @@ function App() {
             }
 
             const data = await response.json();
+
             setMistakes(data);
             setLogError("");
 
@@ -100,7 +101,6 @@ function App() {
     useEffect(() => {
         loadMistakes();
     }, []);
-
 
     return (
         <main className="container">
@@ -121,10 +121,18 @@ function App() {
 
                 <p>{status}</p>
             </section>
+
             <FileUpload onUpload={setNotes} />
-                {notes && (<p>Study materials loaded: {notes.length} characters.</p>)}
+
+            {notes && (
+                <p>
+                    Study materials loaded: {notes.length} characters.
+                </p>
+            )}
+
             <section>
                 <h2>2. Select a Topic</h2>
+
                 <input
                     type="text"
                     placeholder="Enter a topic from your notes"
@@ -133,124 +141,75 @@ function App() {
                         setTopic(event.target.value)
                     }
                 />
+
                 {topic && <p>Studying: {topic}</p>}
             </section>
-            <section>
-                <h2>3. Recall from Memory</h2>
 
-                <p>
-                    Without looking at your notes, write everything
-                    you remember about {topic || "your topic"}.
-                </p>
+            <RecallEditor
+                topic={topic}
+                answer={answer}
+                setAnswer={setAnswer}
+            />
 
-                <Stopwatch />
+            <button
+                onClick={submitRecall}
+                disabled={loading}
+            >
+                {loading
+                    ? "Analyzing..."
+                    : "Submit for AI Feedback"}
+            </button>
 
-                <VoiceRecall
-                    onTranscript={(text) =>
-                        setAnswer((previous) =>
-                            previous ? previous + " " + text : text
-                        )
-                    }
-                />
+            {error && <p className="error">{error}</p>}
 
-                <textarea
-                    rows={10}
-                    placeholder="Write your explanation here..."
-                    value={answer}
-                    onChange={(event) =>
-                        setAnswer(event.target.value)
-                    }
-                />
+            {feedback && (
+                <section>
+                    <h2>4. AI Feedback</h2>
 
-                <p>
-                    Word count: {
-                        answer.trim()
-                            ? answer.trim().split(/\s+/).length
-                            : 0
-                    }
-                </p>
+                    <h3 className="correct">
+                        Correct Concepts
+                    </h3>
 
-                <button
-                    onClick={submitRecall}
-                    disabled={loading}
-                >
-                    {loading ? "Analyzing..." : "Submit for AI Feedback"}
-                </button>
+                    <ul>
+                        {feedback.correct.map((item, index) => (
+                            <li key={index}>{item}</li>
+                        ))}
+                    </ul>
 
-                {error && <p className="error">{error}</p>}
+                    <h3 className="incorrect">
+                        Incorrect Concepts
+                    </h3>
 
-                {feedback && (
-                    <section>
-                        <h2>4. AI Feedback</h2>
+                    <ul>
+                        {feedback.incorrect.map((item, index) => (
+                            <li key={index}>{item}</li>
+                        ))}
+                    </ul>
 
-                        <h3 className="correct">
-                            Correct Concepts
-                        </h3>
+                    <h3 className="missing">
+                        Missing Concepts
+                    </h3>
 
-                        <ul>
-                            {feedback.correct.map((item, index) => (
-                                <li key={index}>{item}</li>
-                            ))}
-                        </ul>
+                    <ul>
+                        {feedback.missing.map((item, index) => (
+                            <li key={index}>{item}</li>
+                        ))}
+                    </ul>
 
-                        <h3 className="incorrect">
-                            Incorrect Concepts
-                        </h3>
+                    <h3>Summary</h3>
 
-                        <ul>
-                            {feedback.incorrect.map((item, index) => (
-                                <li key={index}>{item}</li>
-                            ))}
-                        </ul>
+                    <p>{feedback.summary}</p>
+                </section>
+            )}
 
-                        <h3 className="missing">
-                            Missing Concepts
-                        </h3>
-
-                        <ul>
-                            {feedback.missing.map((item, index) => (
-                                <li key={index}>{item}</li>
-                            ))}
-                        </ul>
-
-                        <h3>Summary</h3>
-                        <p>{feedback.summary}</p>
-                    </section>
-                )}
-
-            </section>
-            <section>
-                <h2>5. My Mistake Log</h2>
-
-                <p>
-                    Review your previous mistakes before
-                    your next study session.
-                </p>
-
-                {logError && (
-                    <p className="error">{logError}</p>
-                )}
-
-                {mistakes.length === 0 && !logError && (
-                    <p>No mistakes recorded yet.</p>
-                )}
-
-                {mistakes.map((mistake) => (
-                    <div
-                        className="mistake"
-                        key={mistake.id}
-                    >
-                        <h3>{mistake.topic}</h3>
-
-                        <strong>{mistake.type}</strong>
-
-                        <p>{mistake.description}</p>
-
-                        <small>{mistake.created_at} UTC</small>
-                    </div>
-                ))}
-            </section>
-            </main>
+            <MistakeLog
+                mistakes={mistakes}
+                setMistakes={setMistakes}
+                logError={logError}
+                setLogError={setLogError}
+                loading={loading}
+            />
+        </main>
     );
 }
 

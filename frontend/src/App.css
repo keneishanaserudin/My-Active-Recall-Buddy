@@ -117,3 +117,92 @@ li {
 .voice-recall p {
     margin-top: 10px;
 }
+
+.recall-layout {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.recall-writing {
+    flex: 1;
+    min-width: 0;
+}
+
+.recall-writing textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.recall-timer {
+    width: 220px;
+    flex-shrink: 0;
+}
+
+.recall-timer button {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+}
+
+
+/* Recall editor layout */
+
+.recall-layout {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.recall-writing {
+    flex: 1;
+    min-width: 0;
+}
+
+.recall-writing textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.recall-timer {
+    width: 200px;
+    flex-shrink: 0;
+}
+
+.recall-timer button {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+}
+
+
+/* Mistake log */
+
+.mistake-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.mistake-item {
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+}
+
+.danger-button {
+    background-color: #dc2626;
+    color: white;
+}
+
+.danger-button:hover {
+    background-color: #b91c1c;
+}
+
+.danger-button:disabled {
+    background-color: #94a3b8;
+    cursor: not-allowed;
+}

@@ -5,9 +5,15 @@ import os
 from pydantic import BaseModel
 from openai import OpenAI
 from dotenv import load_dotenv
-from database import create_table, save_mistake, get_mistakes
 
 load_dotenv()
+
+from database import (
+    create_table,
+    save_mistake,
+    get_mistakes,
+    clear_mistakes
+)
 
 app = FastAPI()
 
@@ -101,6 +107,13 @@ class Feedback(BaseModel):
 @app.get("/mistakes")
 def mistakes():
     return get_mistakes()
+
+
+@app.delete("/mistakes")
+def delete_mistakes():
+    clear_mistakes()
+
+    return {"message": "Mistake log cleared successfully."}
 
 @app.post("/feedback", response_model=Feedback)
 def generate_feedback(data: RecallRequest):
