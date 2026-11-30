@@ -99,3 +99,21 @@ li {
 .mistake small {
     color: #64748b;
 }
+
+.voice-recall {
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+.voice-recall button {
+    margin-right: 10px;
+}
+
+.voice-recall button:disabled {
+    background-color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.voice-recall p {
+    margin-top: 10px;
+}

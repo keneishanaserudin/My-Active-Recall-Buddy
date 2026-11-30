@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import "./App.css";
 import FileUpload from "./components/FileUpload";
 import Stopwatch from "./components/Stopwatch";
+import VoiceRecall from "./components/VoiceRecall";
 import { API_URL } from "./config";
 
 function App() {
@@ -143,6 +144,14 @@ function App() {
                 </p>
 
                 <Stopwatch />
+
+                <VoiceRecall
+                    onTranscript={(text) =>
+                        setAnswer((previous) =>
+                            previous ? previous + " " + text : text
+                        )
+                    }
+                />
 
                 <textarea
                     rows={10}
